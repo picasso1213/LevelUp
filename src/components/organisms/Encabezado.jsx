@@ -1,23 +1,30 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Navbar, Nav, Container } from 'react-bootstrap'
 import { rutaDe } from '../../utils/rutas.js'
 
-// Organismo: barra de navegación responsiva (se colapsa en "hamburguesa" bajo el breakpoint lg).
-// Todo llega por props: cantidadCarrito, haySesion y la función onCerrarSesion (los eventos suben).
+// Organismo: barra de navegación responsiva (se colapsa en "hamburguesa" bajo 992px).
+// Todo llega por props: cantidadCarrito, haySesion y onCerrarSesion (los eventos suben).
 // Los enlaces son <NavLink>: React Router marca solo cuál es la página activa.
 function Encabezado({ cantidadCarrito, haySesion, onCerrarSesion }) {
-  // Enlace del menú: NavLink navega sin recargar y marca la página activa
-  const item = (pagina, texto, extra = {}) => (
-    <Nav.Link as={NavLink} to={rutaDe(pagina)} end={pagina === 'inicio'} {...extra}>
+  const [abierto, setAbierto] = useState(false)
+  const cerrar = () => setAbierto(false)
+
+  const item = (pagina, texto, claseExtra = '') => (
+    <NavLink
+      to={rutaDe(pagina)}
+      end={pagina === 'inicio'}
+      className={`nav-link ${claseExtra}`.trim()}
+      onClick={cerrar}
+    >
       {texto}
-    </Nav.Link>
+    </NavLink>
   )
 
   return (
     <header>
-      <Navbar expand="lg" variant="dark" collapseOnSelect>
-        <Container>
-          <Navbar.Brand as={Link} to="/">
+      <nav className="navbar navbar-dark" aria-label="Principal">
+        <div className="barra-contenedor">
+          <Link className="navbar-brand" to="/" onClick={cerrar}>
             <svg className="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="2" y="8" width="20" height="10" rx="5" stroke="currentColor" strokeWidth="2" />
               <circle cx="7" cy="13" r="1.4" fill="currentColor" />
@@ -25,33 +32,45 @@ function Encabezado({ cantidadCarrito, haySesion, onCerrarSesion }) {
               <circle cx="19" cy="14" r="1.2" fill="currentColor" />
             </svg>
             {' '}LEVEL-UP <span className="brand-accent">GAMER</span>
-          </Navbar.Brand>
+          </Link>
 
-          <Navbar.Toggle aria-controls="menu-principal" label="Abrir menú" />
-          <Navbar.Collapse id="menu-principal">
-            <Nav className="ms-auto align-items-lg-center">
-              {item('inicio', 'Inicio')}
-              {item('productos', 'Productos')}
-              {item('nosotros', 'Nosotros')}
-              {item('blog', 'Blog')}
-              {item('contacto', 'Contacto')}
+          <button
+            type="button"
+            className="barra-toggle"
+            aria-controls="menu-principal"
+            aria-expanded={abierto}
+            aria-label="Abrir menú"
+            onClick={() => setAbierto(!abierto)}
+          >
+            ☰
+          </button>
 
-              {haySesion ? (
-                <>
-                  {item('perfil', 'Mi perfil')}
-                  <Nav.Link as="button" type="button" className="nav-link-logout" onClick={onCerrarSesion}>
-                    Cerrar sesión
-                  </Nav.Link>
-                </>
-              ) : (
-                item('login', 'Iniciar sesión')
-              )}
+          <div id="menu-principal" className={`barra-menu${abierto ? ' abierto' : ''}`}>
+            {item('inicio', 'Inicio')}
+            {item('productos', 'Productos')}
+            {item('nosotros', 'Nosotros')}
+            {item('blog', 'Blog')}
+            {item('contacto', 'Contacto')}
 
-              {item('carrito', <>🛒 Carrito (<span>{cantidadCarrito}</span>)</>, { className: 'cart-link' })}
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
+            {haySesion ? (
+              <>
+                {item('perfil', 'Mi perfil')}
+                <button
+                  type="button"
+                  className="nav-link nav-link-logout"
+                  onClick={() => { cerrar(); onCerrarSesion() }}
+                >
+                  Cerrar sesión
+                </button>
+              </>
+            ) : (
+              item('login', 'Iniciar sesión')
+            )}
+
+            {item('carrito', <>🛒 Carrito (<span>{cantidadCarrito}</span>)</>, 'cart-link')}
+          </div>
+        </div>
+      </nav>
     </header>
   )
 }

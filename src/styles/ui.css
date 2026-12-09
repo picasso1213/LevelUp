@@ -7,10 +7,6 @@
 @media (min-width: 992px) { .grilla { grid-template-columns: repeat(3, 1fr); } }
 
 
-/* ===== Alertas ===== */
-.alerta { padding: .75rem 1rem; border-radius: .375rem; background: #222; color: #eee;
-  border: 1px solid #444; }
-
 /* ===== Barra de progreso ===== */
 .progreso { width: 100%; height: 1rem; background: #333; border-radius: .5rem; overflow: hidden; }
 .progreso-barra { height: 100%; background: #39ff14; transition: width .3s; }
@@ -81,3 +77,31 @@ textarea.form-control { min-height: 6rem; resize: vertical; }
 .filtros-fila > .filtro-ancho { flex: 2 1 240px; }
 .filtros-fila > .filtro-fin { margin-left: auto; max-width: 280px; }
 .filtros-fila > .filtro-boton { flex: 0 0 auto; }
+
+/* Grillas (reemplazan Row/Col) */
+.grilla { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .grilla { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .grilla { grid-template-columns: repeat(3, 1fr); } }
+.grid-2 { display: grid; column-gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+/* Alertas */
+.alerta { padding: .75rem 1rem; border-radius: .375rem; background: #222; color: #eee; border: 1px solid #444; }
+.alerta-error { background: #3b1219; border-color: #ff6b6b; color: #ffd6d6; }
+
+/* Barra de navegación (reemplaza Navbar/Nav/Container) */
+.barra-contenedor { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.barra-toggle { background: none; border: 1px solid currentColor; color: inherit;
+  border-radius: .375rem; padding: .25rem .6rem; font-size: 1.25rem; cursor: pointer; }
+.barra-menu { display: none; flex-basis: 100%; flex-direction: column; gap: .25rem; padding: .5rem 0; }
+.barra-menu.abierto { display: flex; }
+@media (min-width: 992px) {
+  .barra-toggle { display: none; }
+  .barra-menu { display: flex; flex-basis: auto; flex-direction: row; align-items: center;
+    margin-left: auto; padding: 0; }
+}
+.navbar { padding-top: .5rem; padding-bottom: .5rem; }
+.navbar-brand { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+.nav-link { display: block; padding: .5rem 1rem; text-decoration: none; }
+.nav-link-logout { background: none; border: 0; cursor: pointer; font: inherit; text-align: left; }
