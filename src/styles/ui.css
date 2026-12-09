@@ -118,3 +118,22 @@ textarea.form-control { min-height: 6rem; resize: vertical; }
 /* Barra de progreso (reemplaza ProgressBar) */
 .progreso { width: 100%; height: 1rem; background: #333; border-radius: .5rem; overflow: hidden; }
 .progreso-barra { height: 100%; background: var(--accent-blue, #1e90ff); transition: width .3s; }
+
+/* Container (reemplaza <Container>) */
+.contenedor { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 .75rem; box-sizing: border-box; }
+.img-fluid { max-width: 100%; height: auto; }
+
+/* Columnas (reemplazan Row/Col) */
+.split { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+.split-centro { align-items: center; }
+@media (min-width: 768px)  { .split-md { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 992px)  { .split-lg { grid-template-columns: 1fr 1fr; }
+                             .split-lg-7-5 { grid-template-columns: 7fr 5fr; } }
+.grid-3 { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 768px)  { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+.grid-footer { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+@media (min-width: 768px)  { .grid-footer { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px)  { .grid-footer { grid-template-columns: repeat(4, 1fr); } }
+
+/* Insignia verde (Perfil) */
+.insignia-exito { background: #198754; }

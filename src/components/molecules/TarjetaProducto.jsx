@@ -1,5 +1,4 @@
 import EnlaceBoton from '../atoms/EnlaceBoton.jsx'
-import { Button } from 'react-bootstrap'
 import Estrellas from '../atoms/Estrellas.jsx'
 import Precio from '../atoms/Precio.jsx'
 
@@ -27,14 +26,14 @@ function TarjetaProducto({ producto, promedio = null, cantidadResenas = 0, onAgr
       <Precio valor={precio} />
 
       <EnlaceBoton pagina="detalle" params={{ id }} variant="outline-accent">Ver detalle</EnlaceBoton>
-      <Button
+      <button
         type="button"
-        variant="accent-green"
+        className="btn btn-accent-green"
         disabled={agotado}
         onClick={() => onAgregar(id)}
       >
-        {agotado ? 'Sin stock' : 'Añadir al carrito'}
-      </Button>
+       {agotado ? 'Sin stock' : 'Añadir al carrito'}
+      </button>
     </article>
   )
 }

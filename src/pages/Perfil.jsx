@@ -1,4 +1,3 @@
-import { Container, Badge, Button } from 'react-bootstrap'
 import { useNavegar } from '../hooks/useNavegar.js'
 import PanelFidelizacion from '../components/organisms/PanelFidelizacion.jsx'
 import FormularioPerfil from '../components/organisms/FormularioPerfil.jsx'
@@ -28,28 +27,28 @@ function Perfil() {
   }
 
   return (
-    <section className="panel">
-      <Container>
-        <h1>Mi perfil</h1>
-        <p>
-          <strong>{usuario.nombre} {usuario.apellidos}</strong>
-          {usuario.esDuoc && <Badge bg="success" className="ms-2">20% descuento Duoc de por vida</Badge>}
-        </p>
-        <p className="text-secondary">Correo: {usuario.correo}</p>
-        <p className="text-secondary">RUN: {usuario.run}</p>
+  <section className="panel">
+    <div className="contenedor">
+      <h1>Mi perfil</h1>
+      <p>
+        <strong>{usuario.nombre} {usuario.apellidos}</strong>
+        {usuario.esDuoc && <span className="insignia insignia-exito ms-2">20% descuento Duoc de por vida</span>}
+      </p>
+      <p className="text-secondary">Correo: {usuario.correo}</p>
+      <p className="text-secondary">RUN: {usuario.run}</p>
 
-        <PanelFidelizacion usuario={usuario} onCopiar={copiar} onCanjear={canjearPuntos} />
+      <PanelFidelizacion usuario={usuario} onCopiar={copiar} onCanjear={canjearPuntos} />
 
-        <FormularioPerfil
-          key={usuario.correo}
-          usuario={usuario}
-          onGuardar={(cambios) => { actualizarPerfil(cambios); mostrarToast('Perfil actualizado') }}
-        />
+      <FormularioPerfil
+        key={usuario.correo}
+        usuario={usuario}
+        onGuardar={(cambios) => { actualizarPerfil(cambios); mostrarToast('Perfil actualizado') }}
+      />
 
-        <Button type="button" variant="outline-accent" className="mt-3" onClick={() => { cerrarSesion(); irA('inicio') }}>Cerrar sesión</Button>
-      </Container>
-    </section>
-  )
+      <button type="button" className="btn btn-outline-accent mt-3" onClick={() => { cerrarSesion(); irA('inicio') }}>Cerrar sesión</button>
+    </div>
+  </section>
+)
 }
 
 export default Perfil
