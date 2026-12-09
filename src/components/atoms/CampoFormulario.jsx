@@ -1,5 +1,3 @@
-import { Form } from 'react-bootstrap'
-
 // Átomo: etiqueta + control + mensaje de error (accesible: label enlazado por id).
 // "as" permite usarlo como <select> o <textarea>; los hijos son las <option>.
 function CampoFormulario({ id, label, error, ayuda, as, children, className = 'mb-3', ...resto }) {

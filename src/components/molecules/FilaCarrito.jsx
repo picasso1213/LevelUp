@@ -1,4 +1,3 @@
-import { Form } from 'react-bootstrap'
 import { formatearPrecio } from '../../utils/formato.js'
 
 // Molécula: una fila de la tabla del carrito. Los eventos suben por props.
@@ -13,9 +12,9 @@ function FilaCarrito({ linea, onCambiarCantidad, onQuitar }) {
       </td>
       <td>{formatearPrecio(linea.precio)}</td>
       <td>
-        <Form.Control
+        <input
           type="number"
-          className="input-cantidad"
+          className="form-control input-cantidad"
           min="1"
           max={linea.stock}
           value={linea.cantidad}
