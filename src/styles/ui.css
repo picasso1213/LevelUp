@@ -105,3 +105,16 @@ textarea.form-control { min-height: 6rem; resize: vertical; }
 .navbar-brand { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
 .nav-link { display: block; padding: .5rem 1rem; text-decoration: none; }
 .nav-link-logout { background: none; border: 0; cursor: pointer; font: inherit; text-align: left; }
+
+/* Tabla (reemplaza Table responsive variant="dark") */
+.tabla-scroll { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; color: inherit; }
+.tabla th, .tabla td { padding: .75rem; border-bottom: 1px solid #333; vertical-align: middle; text-align: left; }
+
+/* Insignia (reemplaza Badge) */
+.insignia { display: inline-block; padding: .25em .6em; font-size: .8em; font-weight: 700;
+  line-height: 1; border-radius: .375rem; background: #6c757d; color: #fff; }
+
+/* Barra de progreso (reemplaza ProgressBar) */
+.progreso { width: 100%; height: 1rem; background: #333; border-radius: .5rem; overflow: hidden; }
+.progreso-barra { height: 100%; background: var(--accent-blue, #1e90ff); transition: width .3s; }

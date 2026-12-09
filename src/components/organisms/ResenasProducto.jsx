@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Enlace from '../atoms/Enlace.jsx'
-import { Form, Button } from 'react-bootstrap'
 import Estrellas from '../atoms/Estrellas.jsx'
 import ItemResena from '../molecules/ItemResena.jsx'
 import { useResenas } from '../../context/ResenasContext.jsx'
@@ -71,26 +70,28 @@ function ResenasProducto({ producto }) {
   }
 
   return (
-    <section aria-labelledby="titulo-resenas">
-      <h2 id="titulo-resenas">Reseñas y calificaciones</h2>
-      {promedio !== null ? (
-        <div className="resenas-mini">
-          <Estrellas promedio={promedio} /> <strong>{promedio.toFixed(1)}</strong>{' '}
-          <span className="text-secondary">({lista.length} reseña{lista.length === 1 ? '' : 's'})</span>
-        </div>
-      ) : (
-        <p className="text-secondary">Este producto todavía no tiene reseñas.</p>
-      )}
-
-      <div>
-        {lista.length === 0
-          ? <p className="text-secondary">Sé el primero en dejar tu opinión.</p>
-          : lista.map((r) => <ItemResena key={r.id} resena={r} />)}
-      </div>
-
-      <div className="mt-3">{formulario()}</div>
-    </section>
-  )
+  <form className="auth-card" noValidate onSubmit={publicar}>
+    <h3 className="auth-card-titulo">Deja tu reseña</h3>
+    <div className="mb-3">
+      <label htmlFor="resena-calificacion" className="form-label">Calificación</label>
+      <select id="resena-calificacion" className="form-select" value={calificacion}
+        onChange={(e) => setCalificacion(e.target.value)} required>
+        <option value="" disabled>-- Selecciona --</option>
+        <option value="5">5 - Excelente</option>
+        <option value="4">4 - Muy bueno</option>
+        <option value="3">3 - Bueno</option>
+        <option value="2">2 - Regular</option>
+        <option value="1">1 - Malo</option>
+      </select>
+    </div>
+    <div className="mb-3">
+      <label htmlFor="resena-comentario" className="form-label">Comentario</label>
+      <textarea id="resena-comentario" className="form-control" rows={3} maxLength={500}
+        value={comentario} onChange={(e) => setComentario(e.target.value)} required />
+    </div>
+    <button type="submit" className="btn btn-accent-blue">Publicar reseña</button>
+  </form>
+)
 }
 
 export default ResenasProducto

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Form, Button } from 'react-bootstrap'
 import CampoFormulario from '../atoms/CampoFormulario.jsx'
 import SelectorRegionComuna from '../molecules/SelectorRegionComuna.jsx'
 import { categoriasDe } from '../../utils/productos.js'
@@ -22,25 +21,28 @@ function FormularioPerfil({ usuario, onGuardar }) {
   }
 
   return (
-    <Form className="auth-card mt-4" noValidate onSubmit={enviar}>
-      <h2 className="auth-card-titulo">Información de contacto</h2>
-      <CampoFormulario id="perfil-telefono" label="Teléfono" type="tel" maxLength={20} placeholder="+56 9 1234 5678"
-        value={telefono} onChange={(e) => setTelefono(e.target.value)} />
-      <SelectorRegionComuna region={ubicacion.region} comuna={ubicacion.comuna} onCambio={setUbicacion} />
-      <CampoFormulario id="perfil-direccion" label="Dirección" maxLength={300}
-        value={direccion} onChange={(e) => setDireccion(e.target.value)} />
+  <form className="auth-card mt-4" noValidate onSubmit={enviar}>
+    <h2 className="auth-card-titulo">Información de contacto</h2>
+    <CampoFormulario id="perfil-telefono" label="Teléfono" type="tel" maxLength={20} placeholder="+56 9 1234 5678"
+      value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+    <SelectorRegionComuna region={ubicacion.region} comuna={ubicacion.comuna} onCambio={setUbicacion} />
+    <CampoFormulario id="perfil-direccion" label="Dirección" maxLength={300}
+      value={direccion} onChange={(e) => setDireccion(e.target.value)} />
 
-      <fieldset className="mb-3">
-        <legend className="form-label">Preferencias de compra</legend>
-        {categoriasDe(PRODUCTOS).map((cat) => (
-          <Form.Check key={cat} type="checkbox" id={`pref-${cat}`} label={cat}
+    <fieldset className="mb-3">
+      <legend className="form-label">Preferencias de compra</legend>
+      {categoriasDe(PRODUCTOS).map((cat) => (
+        <div className="form-check" key={cat}>
+          <input type="checkbox" id={`pref-${cat}`} className="form-check-input"
             checked={preferencias.includes(cat)} onChange={() => alternar(cat)} />
-        ))}
-      </fieldset>
+          <label htmlFor={`pref-${cat}`} className="form-check-label">{cat}</label>
+        </div>
+      ))}
+    </fieldset>
 
-      <Button type="submit" variant="accent-blue">Guardar cambios</Button>
-    </Form>
-  )
+    <button type="submit" className="btn btn-accent-blue">Guardar cambios</button>
+  </form>
+)
 }
 
 export default FormularioPerfil
