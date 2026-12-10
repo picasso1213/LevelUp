@@ -23,13 +23,13 @@ function FormularioRegistro() {
 
   const cambiar = (campo) => (e) => setValores({ ...valores, [campo]: e.target.value })
 
-  function enviar(e) {
+    async function enviar(e) {
     e.preventDefault()
     const nuevos = validarRegistro(valores, usuarios)
     setErrores(nuevos)
     if (Object.keys(nuevos).length > 0) return
 
-    const resultado = registrar(valores, valores.codigoReferido)
+    const resultado = await registrar(valores, valores.codigoReferido)
     if (!resultado.ok) {
       setErrores({ codigoReferido: resultado.error })
       return

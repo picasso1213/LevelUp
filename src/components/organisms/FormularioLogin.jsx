@@ -14,9 +14,9 @@ function FormularioLogin() {
   const navigate = useNavigate()
   const ubicacion = useLocation()
 
-  function enviar(e) {
+    async function enviar(e) {
     e.preventDefault()
-    if (!iniciarSesion(correo, password)) {
+    if (!(await iniciarSesion(correo, password))) {
       setError('Correo o contraseña incorrectos.')
       return
     }

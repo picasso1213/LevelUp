@@ -1,89 +1,75 @@
-import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
+import { createContext, useCallback, useContext, useMemo } from 'react'
 import { useStorage } from '../hooks/useStorage.js'
-import { CANJES_LEVELUP, PUNTOS_BONUS_REFERIDO_NUEVO, PUNTOS_POR_REFERIDO } from '../data/fidelizacion.js'
-import { esCorreoDuoc } from '../utils/validaciones.js'
-import { generarCodigoReferido } from '../utils/fidelizacion.js'
+import { CANJES_LEVELUP } from '../data/fidelizacion.js'
+import { apiLogin, apiRegistrar } from '../api/auth.js'
+import { guardarAuth, borrarAuth } from '../api/http.js'
 
 const SesionContext = createContext(null)
 
-// Cuenta de administrador de prueba (más adelante el rol vendrá del backend)
-const ADMIN_SEMILLA = {
-  nombre: 'Admin', apellidos: 'LevelUp', run: '11111111-1', correo: 'admin@levelup.cl',
-  password: 'Admin1234', fechaNacimiento: '1990-01-01', telefono: '', region: '', comuna: '',
-  direccion: '', esDuoc: false, descuento: 0, preferencias: [], codigoReferido: 'ADMIN1',
-  referidoPor: null, referidos: [], puntosLevelUp: 0, canjes: [], historialCompras: [],
-  fechaRegistro: '2026-01-01T00:00:00.000Z', rol: 'ADMIN',
+// Convierte el usuario del backend al formato que usa el front (conserva canjes e historial locales)
+function aUsuarioFront(dto, previo = {}) {
+  return {
+    canjes: [],
+    historialCompras: [],
+    ...previo,
+    ...dto,
+    referidos: Array.from({ length: dto.cantidadReferidos || 0 }, (_, i) => `ref-${i}`),
+  }
 }
 
-// Usuarios y sesión persistidos en localStorage (no hay backend)
+// Login y registro van contra el backend; canjes e historial siguen guardados en localStorage
 export function SesionProvider({ children }) {
   const [usuarios, setUsuarios] = useStorage('levelup_usuarios', [])
   const [sesion, setSesion] = useStorage('levelup_sesion', null)
-
-    useEffect(() => {
-    setUsuarios((actual) =>
-      actual.some((u) => u.correo === ADMIN_SEMILLA.correo) ? actual : [...actual, ADMIN_SEMILLA])
-  }, [setUsuarios])
 
   const usuarioActual = useMemo(
     () => (sesion ? usuarios.find((u) => u.correo === sesion.correo) || null : null),
     [sesion, usuarios],
   )
 
-  // Crea la cuenta (los datos ya vienen validados). Devuelve { ok, error?, usuario?, referente? }
-  const registrar = useCallback((datos, codigoReferido = '') => {
-    const codigo = codigoReferido.trim().toUpperCase()
-    const referente = codigo ? usuarios.find((u) => u.codigoReferido === codigo) : null
-    if (codigo && !referente) return { ok: false, error: 'Ese código de referido no existe.' }
-
-    const esDuoc = esCorreoDuoc(datos.correo)
-    const nuevo = {
-      nombre: datos.nombre.trim(),
-      apellidos: datos.apellidos.trim(),
-      run: datos.run.trim().toUpperCase(),
-      correo: datos.correo.trim(),
-      password: datos.password,
-      fechaNacimiento: datos.fechaNacimiento,
-      telefono: (datos.telefono || '').trim(),
-      region: datos.region,
-      comuna: datos.comuna,
-      direccion: datos.direccion.trim(),
-      esDuoc,
-      rol: 'CLIENTE',
-      descuento: esDuoc ? 20 : 0,
-      preferencias: [],
-      codigoReferido: generarCodigoReferido(datos.nombre.trim(), datos.apellidos.trim()),
-      referidoPor: referente ? referente.correo : null,
-      referidos: [],
-      puntosLevelUp: referente ? PUNTOS_BONUS_REFERIDO_NUEVO : 0,
-      canjes: [],
-      historialCompras: [],
-      fechaRegistro: new Date().toISOString(),
+  // Crea la cuenta en el backend. Devuelve { ok, error?, usuario?, referente? }
+  const registrar = useCallback(async (datos, codigoReferido = '') => {
+    try {
+      const r = await apiRegistrar({
+        nombre: datos.nombre.trim(),
+        apellidos: datos.apellidos.trim(),
+        run: datos.run.trim(),
+        correo: datos.correo.trim(),
+        password: datos.password,
+        fechaNacimiento: datos.fechaNacimiento,
+        telefono: (datos.telefono || '').trim() || null,
+        region: datos.region,
+        comuna: datos.comuna,
+        direccion: datos.direccion.trim(),
+        codigoReferido: codigoReferido.trim() || null,
+      })
+      guardarAuth({ token: r.token, refreshToken: r.refreshToken })
+      const usuario = aUsuarioFront(r.usuario)
+      setUsuarios((actual) => [...actual.filter((u) => u.correo !== usuario.correo), usuario])
+      setSesion({ correo: usuario.correo })
+      return { ok: true, usuario, referente: r.conReferido ? {} : null }
+    } catch (e) {
+      return { ok: false, error: e.message }
     }
+  }, [setUsuarios, setSesion])
 
-    // Se crea un arreglo nuevo (sin mutar el anterior)
-    setUsuarios((actual) => [
-      ...actual.map((u) =>
-        referente && u.correo === referente.correo
-          ? { ...u, puntosLevelUp: u.puntosLevelUp + PUNTOS_POR_REFERIDO, referidos: [...(u.referidos || []), nuevo.correo] }
-          : u,
-      ),
-      nuevo,
-    ])
-    setSesion({ correo: nuevo.correo })
-    return { ok: true, usuario: nuevo, referente }
-  }, [usuarios, setUsuarios, setSesion])
+  const iniciarSesion = useCallback(async (correo, password) => {
+    try {
+      const r = await apiLogin(correo.trim(), password)
+      guardarAuth({ token: r.token, refreshToken: r.refreshToken })
+      setUsuarios((actual) => {
+        const previo = actual.find((u) => u.correo === r.usuario.correo)
+        return [...actual.filter((u) => u.correo !== r.usuario.correo), aUsuarioFront(r.usuario, previo)]
+      })
+      setSesion({ correo: r.usuario.correo })
+      return true
+    } catch (e) {
+      console.error('Error de login:', e)
+      return false
+    }
+  }, [setUsuarios, setSesion])
 
-  const iniciarSesion = useCallback((correo, password) => {
-    const usuario = usuarios.find(
-      (u) => u.correo.toLowerCase() === correo.trim().toLowerCase() && u.password === password,
-    )
-    if (!usuario) return false
-    setSesion({ correo: usuario.correo })
-    return true
-  }, [usuarios, setSesion])
-
-  const cerrarSesion = useCallback(() => setSesion(null), [setSesion])
+  const cerrarSesion = useCallback(() => { borrarAuth(); setSesion(null) }, [setSesion])
 
   const actualizarPerfil = useCallback((cambios) => {
     if (!sesion) return
