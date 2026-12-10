@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Container } from 'react-bootstrap'
 import FiltrosProductos from '../components/molecules/FiltrosProductos.jsx'
 import CatalogoProductos from '../components/organisms/CatalogoProductos.jsx'
 import { useCarrito } from '../context/CarritoContext.jsx'
@@ -26,7 +25,7 @@ function Productos() {
 
   return (
     <section className="panel">
-      <Container>
+      <div className="contenedor">
         <h1>Productos</h1>
         <p className="text-secondary">Todo nuestro catálogo, en un solo lugar.</p>
 
@@ -44,7 +43,7 @@ function Productos() {
         </p>
 
         <CatalogoProductos productos={visibles} resenas={resenas} onAgregar={agregar} />
-      </Container>
+      </div>
     </section>
   )
 }

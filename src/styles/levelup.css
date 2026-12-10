@@ -54,7 +54,7 @@ a:hover{ color: var(--accent-green); }
 
 .text-secondary{ color: var(--text-secondary) !important; }
 
-.container{ max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+.contenedor{ max-width: 1140px; margin: 0 auto; padding: 0 20px; }
 
 .visually-hidden{
     position: absolute !important;
@@ -105,13 +105,13 @@ header{
 .brand-icon{ color: var(--accent-blue); }
 .brand-accent{ color: var(--accent-green); }
 
-.navbar-nav .nav-link{
+.menu-nav .nav-link{
     color: var(--text-secondary) !important;
     font-weight: 500;
     padding: .4rem .8rem !important;
 }
-.navbar-nav .nav-link:hover,
-.navbar-nav .nav-link.active{
+.menu-nav .nav-link:hover,
+.menu-nav .nav-link.active{
     color: var(--accent-green) !important;
 }
 .cart-link{ white-space: nowrap; }
@@ -178,7 +178,7 @@ header{
 .panel{ padding: 3rem 0; border-top: 1px solid var(--border-subtle); }
 .panel-tight{ padding-bottom: 1.5rem; }
 
-#quienes-somos .container{
+#quienes-somos .contenedor{
     background-color: var(--bg-elevated);
     border-radius: var(--radius);
     padding: 2rem;
@@ -464,7 +464,7 @@ a:hover{ color: var(--accent-green); }
 
 .text-secondary{ color: var(--text-secondary) !important; }
 
-.container{ max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+.contenedor{ max-width: 1140px; margin: 0 auto; padding: 0 20px; }
 
 .visually-hidden{
     position: absolute !important;
@@ -515,13 +515,13 @@ header{
 .brand-icon{ color: var(--accent-blue); }
 .brand-accent{ color: var(--accent-green); }
 
-.navbar-nav .nav-link{
+.menu-nav .nav-link{
     color: var(--text-secondary) !important;
     font-weight: 500;
     padding: .4rem .8rem !important;
 }
-.navbar-nav .nav-link:hover,
-.navbar-nav .nav-link.active{
+.menu-nav .nav-link:hover,
+.menu-nav .nav-link.active{
     color: var(--accent-green) !important;
 }
 .cart-link{ white-space: nowrap; }
@@ -588,7 +588,7 @@ header{
 .panel{ padding: 3rem 0; border-top: 1px solid var(--border-subtle); }
 .panel-tight{ padding-bottom: 1.5rem; }
 
-#quienes-somos .container{
+#quienes-somos .contenedor{
     background-color: var(--bg-elevated);
     border-radius: var(--radius);
     padding: 2rem;
@@ -899,7 +899,6 @@ footer{
 .nosotros-cta-box{ text-align: center; }
 .nosotros-cta-box .hero-actions{ justify-content: center; }
 .nav-link-logout{ background: none; border: 0; }
-/* Barra de progreso de React Bootstrap con los colores de la marca */
-.progress{ background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); }
-.progress-bar{ background-color: var(--accent-blue); }
+.progreso{ background-color: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+.progreso-barra{ background-color: var(--accent-blue); }
 .form-check-input:checked{ background-color: var(--accent-blue); border-color: var(--accent-blue); }

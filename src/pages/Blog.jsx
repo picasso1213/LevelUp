@@ -1,9 +1,8 @@
-import { Container } from 'react-bootstrap'
 
 function Blog() {
   return (
     <section className="panel">
-      <Container>
+      <div className="contenedor">
         <article className="blog-detalle">
           <h1>Level-Up Gamer cumple 2 años</h1>
           <p className="lead text-secondary">Cómo nació nuestra tienda y hacia dónde vamos.</p>
@@ -12,7 +11,7 @@ function Blog() {
           <p>En estos dos años fuimos sumando categorías: partimos con consolas y accesorios, y hoy ofrecemos también computadores gamers, sillas ergonómicas, mouse, mousepads y ropa personalizada para la comunidad. Además, lanzamos un descuento permanente del 20% para quienes se registran con su correo institucional Duoc, como forma de acercarnos a los futuros desarrolladores y diseñadores del país.</p>
           <p>De cara al futuro, seguimos trabajando en nuestro programa de fidelización <strong>LevelUp</strong>, que premia con puntos canjeables cada compra y cada referido, y en sumar más eventos gamer a lo largo de Chile donde nuestra comunidad pueda juntarse, competir y seguir subiendo de nivel.</p>
         </article>
-      </Container>
+      </div>
     </section>
   )
 }

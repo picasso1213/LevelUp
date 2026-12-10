@@ -1,18 +1,17 @@
-import { Container } from 'react-bootstrap'
 import EnlaceBoton from '../components/atoms/EnlaceBoton.jsx'
 
 function Nosotros() {
   return (
     <>
       <section className="panel panel-tight">
-        <Container>
+        <div className="contenedor">
           <h1>Quiénes somos</h1>
           <p className="lead">Level-Up Gamer nació hace dos años en Chile con una misión simple: que cualquier gamer, en cualquier región del país, pueda equipar su setup sin pisar una tienda física.</p>
-        </Container>
+        </div>
       </section>
 
       <section className="panel">
-        <Container className="nosotros-texto">
+        <div className="contenedor nosotros-texto">
           <h2>Nuestra historia</h2>
           <p>Todo partió como un proyecto entre amigos apasionados por los videojuegos, cansados de pagar sobreprecio por accesorios importados y de esperar semanas por despachos poco claros. Hoy somos una tienda 100% online que despacha a las 16 regiones de Chile, con un catálogo que crece cada mes gracias a la retroalimentación de nuestra propia comunidad.</p>
 
@@ -28,18 +27,18 @@ function Nosotros() {
 
           <h2>Programa LevelUp</h2>
           <p>Nuestros clientes registrados con correo institucional (@duoc.cl, @profesor.duoc.cl) acceden a 20% de descuento permanente, además de acumular puntos canjeables por cada compra y por cada persona que refieran a la tienda.</p>
-        </Container>
+        </div>
       </section>
 
       <section className="panel">
-        <Container className="nosotros-cta-box">
+        <div className="contenedor nosotros-cta-box">
           <h2>¿Listo para subir de nivel tu setup?</h2>
           <p>Revisa el catálogo completo o únete gratis al programa LevelUp.</p>
           <div className="hero-actions">
             <EnlaceBoton pagina="productos">Ver productos</EnlaceBoton>
             <EnlaceBoton pagina="registro" variant="outline-accent">Únete gratis</EnlaceBoton>
           </div>
-        </Container>
+        </div>
       </section>
     </>
   )

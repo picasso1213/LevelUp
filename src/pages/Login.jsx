@@ -1,10 +1,9 @@
-import { Container } from 'react-bootstrap'
 import FormularioLogin from '../components/organisms/FormularioLogin.jsx'
 
 function Login() {
   return (
     <section className="panel">
-      <Container>
+      <div className="contenedor">
         <div className="auth-wrapper">
           <div className="auth-brand">
             <h1 className="auth-brand-nombre">LEVEL-UP <span className="brand-accent">GAMER</span></h1>
@@ -12,7 +11,7 @@ function Login() {
           </div>
           <FormularioLogin />
         </div>
-      </Container>
+      </div>
     </section>
   )
 }

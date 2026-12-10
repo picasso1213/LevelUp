@@ -36,7 +36,6 @@
 .ms-2 { margin-left: .5rem; }
 .ms-3 { margin-left: 1rem; }
 
-/* ===== Base de formularios (reemplaza lo que daba Bootstrap) ===== */
 .form-label { display: inline-block; margin-bottom: .35rem; }
 .form-control, .form-select {
   display: block; width: 100%; padding: .5rem .75rem; font: inherit; line-height: 1.5;
