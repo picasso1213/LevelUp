@@ -57,8 +57,10 @@ describe('<Registro /> (formulario de registro)', () => {
     expect(screen.getByText('¡Cuenta creada con éxito!')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Mi perfil' })).toBeInTheDocument()
     const guardados = JSON.parse(window.localStorage.getItem('levelup_usuarios'))
-    expect(guardados).toHaveLength(1)
-    expect(guardados[0].correo).toBe('luis@gmail.com')
+    const clientes = guardados.filter((u) => u.rol !== 'ADMIN')
+    expect(clientes).toHaveLength(1)
+    expect(clientes[0].correo).toBe('luis@gmail.com')
+    expect(clientes[0].rol).toBe('CLIENTE')
   })
 
   it('un correo institucional Duoc informa el 20 % de descuento', async () => {

@@ -9,6 +9,7 @@ import Inicio from './pages/Inicio.jsx'
 import Productos from './pages/Productos.jsx'
 import DetalleProducto from './pages/DetalleProducto.jsx'
 import Carrito from './pages/Carrito.jsx'
+import Admin from './pages/Admin.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import Perfil from './pages/Perfil.jsx'
@@ -38,6 +39,11 @@ function Rutas() {
         {/* Ruta protegida: solo entra quien tiene sesión */}
         <Route element={<RutaPrivada autenticado={Boolean(usuarioActual)} />}>
           <Route path="perfil" element={<Perfil />} />
+        </Route>
+
+        {/* Ruta solo para administradores */}
+        <Route element={<RutaPrivada autenticado={Boolean(usuarioActual)} rol={usuarioActual?.rol} rolesPermitidos={['ADMIN']} />}>
+          <Route path="admin" element={<Admin />} />
         </Route>
 
         <Route path="*" element={<NoEncontrado />} />

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
 import { useStorage } from '../hooks/useStorage.js'
 import { CANJES_LEVELUP, PUNTOS_BONUS_REFERIDO_NUEVO, PUNTOS_POR_REFERIDO } from '../data/fidelizacion.js'
 import { esCorreoDuoc } from '../utils/validaciones.js'
@@ -6,10 +6,24 @@ import { generarCodigoReferido } from '../utils/fidelizacion.js'
 
 const SesionContext = createContext(null)
 
+// Cuenta de administrador de prueba (más adelante el rol vendrá del backend)
+const ADMIN_SEMILLA = {
+  nombre: 'Admin', apellidos: 'LevelUp', run: '11111111-1', correo: 'admin@levelup.cl',
+  password: 'Admin1234', fechaNacimiento: '1990-01-01', telefono: '', region: '', comuna: '',
+  direccion: '', esDuoc: false, descuento: 0, preferencias: [], codigoReferido: 'ADMIN1',
+  referidoPor: null, referidos: [], puntosLevelUp: 0, canjes: [], historialCompras: [],
+  fechaRegistro: '2026-01-01T00:00:00.000Z', rol: 'ADMIN',
+}
+
 // Usuarios y sesión persistidos en localStorage (no hay backend)
 export function SesionProvider({ children }) {
   const [usuarios, setUsuarios] = useStorage('levelup_usuarios', [])
   const [sesion, setSesion] = useStorage('levelup_sesion', null)
+
+    useEffect(() => {
+    setUsuarios((actual) =>
+      actual.some((u) => u.correo === ADMIN_SEMILLA.correo) ? actual : [...actual, ADMIN_SEMILLA])
+  }, [setUsuarios])
 
   const usuarioActual = useMemo(
     () => (sesion ? usuarios.find((u) => u.correo === sesion.correo) || null : null),
@@ -35,6 +49,7 @@ export function SesionProvider({ children }) {
       comuna: datos.comuna,
       direccion: datos.direccion.trim(),
       esDuoc,
+      rol: 'CLIENTE',
       descuento: esDuoc ? 20 : 0,
       preferencias: [],
       codigoReferido: generarCodigoReferido(datos.nombre.trim(), datos.apellidos.trim()),
