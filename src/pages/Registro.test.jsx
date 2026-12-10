@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { screen, fireEvent } from '@testing-library/react'
+import { screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { abrirApp, crearUsuario } from '../test/utils.jsx'
+import { abrirApp, crearUsuario, mockApi } from '../test/utils.jsx'
 
 // Completa el formulario con datos válidos; "cambios" permite pisar algún campo
 async function llenarFormulario(usuario, cambios = {}) {
@@ -26,6 +26,7 @@ async function llenarFormulario(usuario, cambios = {}) {
 describe('<Registro /> (formulario de registro)', () => {
   it('enviar vacío muestra los errores de cada campo obligatorio', async () => {
     const usuario = userEvent.setup()
+    mockApi()
     abrirApp('/registro')
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
@@ -39,6 +40,7 @@ describe('<Registro /> (formulario de registro)', () => {
 
   it('la comuna empieza deshabilitada y se habilita al elegir la región', async () => {
     const usuario = userEvent.setup()
+    mockApi()
     abrirApp('/registro')
     expect(screen.getByLabelText('Comuna')).toBeDisabled()
 
@@ -50,54 +52,87 @@ describe('<Registro /> (formulario de registro)', () => {
 
   it('con datos válidos crea la cuenta, inicia sesión y lleva al perfil', async () => {
     const usuario = userEvent.setup()
+    mockApi()
     abrirApp('/registro')
     await llenarFormulario(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(screen.getByText('¡Cuenta creada con éxito!')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Mi perfil' })).toBeInTheDocument()
+    expect(await screen.findByText('¡Cuenta creada con éxito!')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Mi perfil' })).toBeInTheDocument()
     const guardados = JSON.parse(window.localStorage.getItem('levelup_usuarios'))
-    const clientes = guardados.filter((u) => u.rol !== 'ADMIN')
-    expect(clientes).toHaveLength(1)
-    expect(clientes[0].correo).toBe('luis@gmail.com')
-    expect(clientes[0].rol).toBe('CLIENTE')
+    expect(guardados).toHaveLength(1)
+    expect(guardados[0].correo).toBe('luis@gmail.com')
+    expect(guardados[0].rol).toBe('CLIENTE')
+  })
+
+  it('guarda el token y el refresh token que entrega la API', async () => {
+    const usuario = userEvent.setup()
+    mockApi()
+    abrirApp('/registro')
+    await llenarFormulario(usuario)
+    await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    await screen.findByRole('heading', { name: 'Mi perfil' })
+
+    const auth = JSON.parse(window.localStorage.getItem('levelup_auth'))
+    expect(auth).toEqual({ token: 't', refreshToken: 'r' })
   })
 
   it('un correo institucional Duoc informa el 20 % de descuento', async () => {
     const usuario = userEvent.setup()
+    mockApi()
     abrirApp('/registro')
     await llenarFormulario(usuario, { correo: 'luis@duoc.cl' })
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
-    expect(screen.getByText(/20% de descuento de por vida/, { selector: '.toast-msg' })).toBeInTheDocument()
+
+    expect(
+      await screen.findByText(/20% de descuento de por vida/, { selector: '.toast-msg' }),
+    ).toBeInTheDocument()
   })
 
   it('un código de referido inexistente muestra error y no crea la cuenta', async () => {
     const usuario = userEvent.setup()
+    mockApi()
     abrirApp('/registro')
     await llenarFormulario(usuario, { codigo: 'ZZZZZZ' })
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(screen.getByText('Ese código de referido no existe.')).toBeInTheDocument()
+    expect(await screen.findByText('Ese código de referido no existe.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Registro de usuario' })).toBeInTheDocument()
     expect(window.localStorage.getItem('levelup_usuarios')).not.toContain('luis@gmail.com')
   })
 
-  it('un código de referido válido da puntos al nuevo usuario y a quien lo invitó', async () => {
+  it('un código de referido válido da puntos al nuevo usuario y viaja en la petición', async () => {
     const usuario = userEvent.setup()
-    abrirApp('/registro', { usuarios: [crearUsuario({ codigoReferido: 'AP1234' })] })
+    const fetchSimulado = mockApi({ usuarios: [crearUsuario({ codigoReferido: 'AP1234' })] })
+    abrirApp('/registro')
     await llenarFormulario(usuario, { codigo: 'ap1234' })
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
-    expect(screen.getByText(/Ganaste 20 puntos Level-Up por usar un código de referido/)).toBeInTheDocument()
-    const guardados = JSON.parse(window.localStorage.getItem('levelup_usuarios'))
-    expect(guardados.find((u) => u.correo === 'ana@gmail.com').puntosLevelUp).toBe(50)
-    expect(guardados.find((u) => u.correo === 'luis@gmail.com').puntosLevelUp).toBe(20)
+    expect(
+      await screen.findByText(/Ganaste 20 puntos Level-Up por usar un código de referido/),
+    ).toBeInTheDocument()
+    await screen.findByRole('heading', { name: 'Mi perfil' })
+
+    // El nuevo usuario queda con 20 puntos (los del referente los calcula el backend)
+    await waitFor(() => {
+      const guardados = JSON.parse(window.localStorage.getItem('levelup_usuarios'))
+      expect(guardados.find((u) => u.correo === 'luis@gmail.com').puntosLevelUp).toBe(20)
+    })
+
+    // La petición de registro llevó el código escrito por la persona
+    const llamada = fetchSimulado.mock.calls.find(([url]) => url.endsWith('/auth/register'))
+    expect(JSON.parse(llamada[1].body).codigoReferido).toBe('ap1234')
   })
 
   it('rechaza un correo que ya está registrado', async () => {
     const usuario = userEvent.setup()
-    abrirApp('/registro', { usuarios: [crearUsuario({ correo: 'luis@gmail.com' })] })
+    mockApi({ usuarios: [crearUsuario({ correo: 'luis@gmail.com' })] })
+    abrirApp('/registro')
     await llenarFormulario(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Crear cuenta' }))
-    expect(screen.getByText('Ya existe una cuenta registrada con ese correo.')).toBeInTheDocument()
+
+    expect(
+      await screen.findByText('Ya existe una cuenta registrada con ese correo.'),
+    ).toBeInTheDocument()
   })
 })

@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App.jsx'
+import { vi } from 'vitest'
 
 // Usuario de ejemplo con todos los campos que guarda SesionContext.registrar
 export const crearUsuario = (cambios = {}) => ({
@@ -48,3 +49,47 @@ export function abrirApp(ruta = '/', datos = {}) {
 
 // Atajo: usuario con sesión iniciada
 export const conSesion = (usuario) => ({ usuarios: [usuario], sesion: { correo: usuario.correo } })
+
+// Simula el backend. "usuarios" son los que existen en el "servidor" (con su password).
+// Responde a /auth/login, /auth/register y /auth/refresh como lo haría la API real.
+export function mockApi({ usuarios = [] } = {}) {
+  const cuentas = [...usuarios]
+  const aDto = (u) => {
+    const { password, ...resto } = u
+    return { ...resto, rol: u.rol || 'CLIENTE', cantidadReferidos: (u.referidos || []).length }
+  }
+  const json = (status, cuerpo) =>
+    Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(cuerpo) })
+
+  const fetchSimulado = vi.fn((url, opciones = {}) => {
+    const cuerpo = opciones.body ? JSON.parse(opciones.body) : {}
+    if (url.endsWith('/auth/login')) {
+      const u = cuentas.find(
+        (c) => c.correo.toLowerCase() === cuerpo.correo.toLowerCase() && c.password === cuerpo.password,
+      )
+      if (!u) return json(401, { status: 401, error: 'Correo o contraseña incorrectos.' })
+      return json(200, { token: 't', refreshToken: 'r', usuario: aDto(u), conReferido: false })
+    }
+    if (url.endsWith('/auth/register')) {
+      if (cuentas.some((c) => c.correo.toLowerCase() === cuerpo.correo.toLowerCase())) {
+        return json(409, { status: 409, error: 'Ya existe una cuenta registrada con ese correo.' })
+      }
+      let referente = null
+      if (cuerpo.codigoReferido) {
+        referente = cuentas.find((c) => c.codigoReferido === cuerpo.codigoReferido.toUpperCase())
+        if (!referente) return json(400, { status: 400, error: 'Ese código de referido no existe.' })
+      }
+      const esDuoc = /@(profesor\.)?duoc\.cl$/i.test(cuerpo.correo)
+      const nuevo = {
+        ...cuerpo, id: cuentas.length + 1, rol: 'CLIENTE', esDuoc, descuento: esDuoc ? 20 : 0,
+        preferencias: [], codigoReferido: 'NU1234', referidoPor: referente?.correo || null,
+        referidos: [], puntosLevelUp: referente ? 20 : 0,
+      }
+      cuentas.push(nuevo)
+      return json(201, { token: 't', refreshToken: 'r', usuario: aDto(nuevo), conReferido: Boolean(referente) })
+    }
+    return json(404, { error: 'No encontrado' })
+  })
+  vi.stubGlobal('fetch', fetchSimulado)
+  return fetchSimulado
+}
