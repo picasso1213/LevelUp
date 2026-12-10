@@ -63,10 +63,9 @@ export function SesionProvider({ children }) {
       })
       setSesion({ correo: r.usuario.correo })
       return true
-    } catch (e) {
-      console.error('Error de login:', e)
+      } catch {
       return false
-    }
+      }
   }, [setUsuarios, setSesion])
 
   const cerrarSesion = useCallback(() => { borrarAuth(); setSesion(null) }, [setSesion])
