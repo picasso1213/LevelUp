@@ -5,7 +5,7 @@ import { rutaDe } from '../../utils/rutas.js'
 // Organismo: barra de navegación responsiva (se colapsa en "hamburguesa" bajo 992px).
 // Todo llega por props: cantidadCarrito, haySesion y onCerrarSesion (los eventos suben).
 // Los enlaces son <NavLink>: React Router marca solo cuál es la página activa.
-function Encabezado({ cantidadCarrito, haySesion, onCerrarSesion }) {
+function Encabezado({ cantidadCarrito, haySesion, esAdmin = false, onCerrarSesion }) {
   const [abierto, setAbierto] = useState(false)
   const cerrar = () => setAbierto(false)
 
@@ -45,7 +45,7 @@ function Encabezado({ cantidadCarrito, haySesion, onCerrarSesion }) {
             ☰
           </button>
 
-          <div id="menu-principal" className={`barra-menu${abierto ? ' abierto' : ''}`}>
+          <div id="menu-principal" className={`barra-menu navbar-nav${abierto ? ' abierto' : ''}`}>
             {item('inicio', 'Inicio')}
             {item('productos', 'Productos')}
             {item('nosotros', 'Nosotros')}
@@ -55,6 +55,7 @@ function Encabezado({ cantidadCarrito, haySesion, onCerrarSesion }) {
             {haySesion ? (
               <>
                 {item('perfil', 'Mi perfil')}
+                {esAdmin && <NavLink to="/admin" className="nav-link" onClick={cerrar}>Admin</NavLink>}
                 <button
                   type="button"
                   className="nav-link nav-link-logout"

@@ -18,8 +18,10 @@ function Layout() {
       <a className="skip-link" href="#main">Saltar al contenido principal</a>
       <Encabezado
         cantidadCarrito={cantidadTotal}
+        esAdmin={usuarioActual?.rol === 'ADMIN'}
         haySesion={Boolean(usuarioActual)}
         onCerrarSesion={() => { cerrarSesion(); mostrarToast('Sesión cerrada'); navigate('/') }}
+        
       />
       <main id="main"><Outlet /></main>
       <PiePagina />
