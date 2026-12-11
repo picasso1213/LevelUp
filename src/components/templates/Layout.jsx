@@ -18,7 +18,7 @@ function Layout() {
       <a className="skip-link" href="#main">Saltar al contenido principal</a>
       <Encabezado
         cantidadCarrito={cantidadTotal}
-        esAdmin={usuarioActual?.rol === 'ADMIN'}
+        esPanel={['ADMIN', 'VENDEDOR'].includes(usuarioActual?.rol)}
         haySesion={Boolean(usuarioActual)}
         onCerrarSesion={() => { cerrarSesion(); mostrarToast('Sesión cerrada'); navigate('/') }}
         

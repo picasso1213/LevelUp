@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App.jsx'
 import { vi } from 'vitest'
+import { crearApiFalsa } from './apiFalsa.js'
 
 // Usuario de ejemplo con todos los campos que guarda SesionContext.registrar
 export const crearUsuario = (cambios = {}) => ({
@@ -28,8 +29,16 @@ export const crearUsuario = (cambios = {}) => ({
   ...cambios,
 })
 
-// Abre la aplicación completa en una ruta. "datos" precarga el localStorage
-// (usuarios, sesión, carrito y reseñas) antes de montar los proveedores.
+// Boleta de ejemplo con la forma de BoletaDto
+export const crearBoleta = (cambios = {}) => ({
+  id: 1, fecha: '2026-11-10T12:00:00', usuarioId: 1, usuarioNombre: 'Ana Pérez', usuarioCorreo: 'ana@gmail.com',
+  subtotal: 49990, descuento: 0, total: 49990, puntosGanados: 49,
+  detalles: [{ productoId: 5, productoNombre: 'Mouse Logitech G502 HERO', cantidad: 1, precioUnitario: 49990, subtotal: 49990 }],
+  ...cambios,
+})
+
+// Abre la aplicación completa en una ruta. "datos" precarga el localStorage (usuarios, sesión, carrito y reseñas)
+// y el backend falso ("usuarios" y "boletas" son los que existen en el "servidor"). Devuelve { api } para inspeccionarlo.
 export function abrirApp(ruta = '/', datos = {}) {
   const claves = {
     usuarios: 'levelup_usuarios',
@@ -40,15 +49,28 @@ export function abrirApp(ruta = '/', datos = {}) {
   Object.entries(claves).forEach(([campo, clave]) => {
     if (datos[campo] !== undefined) window.localStorage.setItem(clave, JSON.stringify(datos[campo]))
   })
-  return render(
+  // Con sesión precargada también hay tokens guardados, como después de un login real
+  if (datos.sesion) {
+    window.localStorage.setItem('levelup_auth', JSON.stringify({ token: `tok:${datos.sesion.correo}`, refreshToken: `ref:${datos.sesion.correo}` }))
+  }
+  // Si el test ya instaló su propio fetch simulado (mockApi), se respeta
+  const api = vi.isMockFunction(globalThis.fetch)
+    ? null
+        : crearApiFalsa({
+        usuarios: (datos.usuarios || []).map((u) => ({ ...u })),
+        boletas: datos.boletas || [],
+        primeraPeticionFalla: datos.primeraPeticionFalla,
+      })
+  const vista = render(
     <MemoryRouter initialEntries={[ruta]}>
       <App />
     </MemoryRouter>,
   )
+  return { ...vista, api }
 }
 
-// Atajo: usuario con sesión iniciada
-export const conSesion = (usuario) => ({ usuarios: [usuario], sesion: { correo: usuario.correo } })
+// Atajo: usuario con sesión iniciada (extra: datos adicionales, por ejemplo { boletas: [...] })
+export const conSesion = (usuario, extra = {}) => ({ usuarios: [usuario], sesion: { correo: usuario.correo }, ...extra })
 
 // Simula el backend. "usuarios" son los que existen en el "servidor" (con su password).
 // Responde a /auth/login, /auth/register y /auth/refresh como lo haría la API real.

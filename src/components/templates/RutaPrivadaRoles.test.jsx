@@ -23,9 +23,9 @@ describe('<RutaPrivada /> con roles', () => {
     expect(screen.getByText('Pantalla login')).toBeInTheDocument()
   })
 
-  it('un CLIENTE no entra a una ruta de ADMIN', () => {
+  it('un CLIENTE no entra a una ruta de ADMIN y ve el aviso de "sin permiso"', () => {
     montar({ autenticado: true, rol: 'CLIENTE' })
-    expect(screen.getByText('Inicio')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('No tienes permiso para ver esta página.')
     expect(screen.queryByText('Panel admin')).not.toBeInTheDocument()
   })
 

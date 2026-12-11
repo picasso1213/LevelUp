@@ -4,11 +4,14 @@ import FiltrosProductos from '../components/molecules/FiltrosProductos.jsx'
 import CatalogoProductos from '../components/organisms/CatalogoProductos.jsx'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useResenas } from '../context/ResenasContext.jsx'
+import EstadoCatalogo from '../components/molecules/EstadoCatalogo.jsx'
+import { useProductos } from '../context/ProductosContext.jsx'
 import { useStorage } from '../hooks/useStorage.js'
 import { FILTROS_INICIALES, categoriasDe, filtrarProductos } from '../utils/productos.js'
 
 function Productos() {
   const { productos, agregar } = useCarrito()
+  const { cargando, error, recargar } = useProductos()
   const { resenas } = useResenas()
   // Los filtros se recuerdan en sessionStorage (mientras la pestaña siga abierta)
   const [filtros, setFiltros] = useStorage('levelup_filtros', FILTROS_INICIALES, 'session')
@@ -41,8 +44,8 @@ function Productos() {
             ? `${visibles.length} producto(s) en el catálogo`
             : `Mostrando ${visibles.length} de ${productos.length} productos`}
         </p>
-
-        <CatalogoProductos productos={visibles} resenas={resenas} onAgregar={agregar} />
+        <EstadoCatalogo cargando={cargando} error={error} onReintentar={recargar} />
+        {!cargando && !error && <CatalogoProductos productos={visibles} resenas={resenas} onAgregar={agregar} />}
       </div>
     </section>
   )

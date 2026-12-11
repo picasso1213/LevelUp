@@ -1,8 +1,10 @@
-import { createContext, useCallback, useContext, useMemo } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
 import { useStorage } from '../hooks/useStorage.js'
 import { CANJES_LEVELUP } from '../data/fidelizacion.js'
 import { apiLogin, apiRegistrar } from '../api/auth.js'
 import { guardarAuth, borrarAuth } from '../api/http.js'
+import { crearBoleta, listarMisCompras } from '../services/boletas.js'
+import { obtenerMiPerfil } from '../services/usuarios.js'
 
 const SesionContext = createContext(null)
 
@@ -17,6 +19,14 @@ function aUsuarioFront(dto, previo = {}) {
   }
 }
 
+// Convierte las boletas del backend al historial que usa el front (reseñas y fidelización)
+const aHistorial = (boletas) =>
+  boletas.map((b) => ({
+    productos: b.detalles.map((d) => ({ id: d.productoId, cantidad: d.cantidad })),
+    total: b.total,
+    fecha: b.fecha,
+  }))
+
 // Login y registro van contra el backend; canjes e historial siguen guardados en localStorage
 export function SesionProvider({ children }) {
   const [usuarios, setUsuarios] = useStorage('levelup_usuarios', [])
@@ -26,6 +36,23 @@ export function SesionProvider({ children }) {
     () => (sesion ? usuarios.find((u) => u.correo === sesion.correo) || null : null),
     [sesion, usuarios],
   )
+
+    // Trae del backend las compras del usuario (GET /boletas/mis-compras) y las deja en su historial
+  const cargarHistorial = useCallback(async (correo) => {
+    try {
+      const historialCompras = aHistorial(await listarMisCompras())
+      setUsuarios((actual) => actual.map((u) => (u.correo === correo ? { ...u, historialCompras } : u)))
+    } catch {
+      // sin conexión o sesión vencida: se conserva el historial que ya había
+    }
+  }, [setUsuarios])
+
+  // Al iniciar sesión, registrarse o recargar la página con sesión abierta
+  const correoSesion = sesion?.correo
+  useEffect(() => {
+    if (correoSesion) cargarHistorial(correoSesion)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [correoSesion])
 
   // Crea la cuenta en el backend. Devuelve { ok, error?, usuario?, referente? }
   const registrar = useCallback(async (datos, codigoReferido = '') => {
@@ -91,22 +118,20 @@ export function SesionProvider({ children }) {
     return canje
   }, [usuarioActual, setUsuarios])
 
-  // Registra la compra en el historial y suma los puntos ganados
-  const registrarCompra = useCallback((lineas, total, puntos) => {
-    if (!usuarioActual) return
-    setUsuarios((actual) => actual.map((u) =>
-      u.correo === usuarioActual.correo
-        ? {
-            ...u,
-            puntosLevelUp: u.puntosLevelUp + puntos,
-            historialCompras: [
-              ...(u.historialCompras || []),
-              { productos: lineas.map((l) => ({ id: l.id, cantidad: l.cantidad })), total, fecha: new Date().toISOString() },
-            ],
-          }
-        : u,
-    ))
-  }, [usuarioActual, setUsuarios])
+  // Registra la compra en el backend (POST /boletas). El servidor calcula total, descuento y puntos,
+  // y descuenta el stock. Después se trae el perfil actualizado para que los puntos mostrados sean los reales.
+    const registrarCompra = useCallback(async (lineas) => {
+    if (!usuarioActual) throw new Error('Inicia sesión para comprar')
+    const boleta = await crearBoleta(lineas)
+    try {
+      const perfil = await obtenerMiPerfil()
+      setUsuarios((actual) => actual.map((u) => (u.correo === usuarioActual.correo ? aUsuarioFront(perfil, u) : u)))
+    } catch {
+      // si falla el refresco, los puntos se corrigen en el próximo inicio de sesión
+    }
+    await cargarHistorial(usuarioActual.correo)
+    return boleta
+  }, [usuarioActual, setUsuarios, cargarHistorial])
 
   const valor = { usuarios, usuarioActual, registrar, iniciarSesion, cerrarSesion, actualizarPerfil, canjear, registrarCompra }
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>

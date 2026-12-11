@@ -10,17 +10,25 @@ export function borrarAuth() { localStorage.removeItem(CLAVE) }
 export class ApiError extends Error {
   constructor(status, mensaje, datos = null) {
     super(mensaje)
+    this.name = 'ApiError'
     this.status = status
     this.datos = datos
+    this.campos = datos?.campos ?? {} // errores por campo: { correo: '...' }
   }
 }
 
 async function llamar(ruta, { metodo = 'GET', cuerpo, token } = {}) {
-  const res = await fetch(BASE + ruta, {
-    method: metodo,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
-  })
+  let res
+  try {
+    res = await fetch(BASE + ruta, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    })
+  } catch {
+    // fetch solo rechaza cuando no hay respuesta: backend apagado, URL incorrecta o CORS
+    throw new ApiError(0, 'No se pudo conectar con el servidor. Revisa que el backend esté encendido.')
+  }
   const datos = await res.json().catch(() => null)
   if (!res.ok) throw new ApiError(res.status, datos?.error || 'Error del servidor', datos)
   return datos

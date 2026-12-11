@@ -1,4 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import EstadoCatalogo from '../components/molecules/EstadoCatalogo.jsx'
+import { useProductos } from '../context/ProductosContext.jsx'    
 import EnlaceBoton from '../components/atoms/EnlaceBoton.jsx'
 import TablaCarrito from '../components/organisms/TablaCarrito.jsx'
 import { useCarrito } from '../context/CarritoContext.jsx'
@@ -11,31 +14,46 @@ function Carrito() {
   const { carrito, productos, cambiar, quitar, vaciar } = useCarrito()
   const { usuarioActual, registrarCompra } = useSesion()
   const { mostrarToast } = useToast()
-
+  const { cargando, error, recargar } = useProductos()
+  const navigate = useNavigate()
+  const [pagando, setPagando] = useState(false)
   const descuentoPct = usuarioActual ? usuarioActual.descuento : 0
   const lineas = useMemo(() => detalleCarrito(carrito, productos), [carrito, productos])
   const totales = calcularTotales(lineas, descuentoPct)
 
-  function pagar() {
-    if (lineas.length === 0) return
-    let mensaje = '¡Gracias por tu compra!'
-    if (usuarioActual) {
-      registrarCompra(lineas, totales.total, totales.puntos)
-      mensaje += ` Ganaste ${totales.puntos} puntos Level-Up.`
+  // La compra se registra en el backend (boleta). Hace falta una cuenta: la boleta queda a nombre del usuario.
+  async function pagar() {
+    if (lineas.length === 0 || pagando) return
+    if (!usuarioActual) {
+      mostrarToast('Inicia sesión para completar tu compra')
+      navigate('/login', { state: { desde: '/carrito' } })
+      return
     }
-    vaciar()
-    mostrarToast(mensaje)
+    setPagando(true)
+    try {
+      const boleta = await registrarCompra(lineas)
+      vaciar()
+      await recargar() // el servidor descontó el stock
+      mostrarToast(`¡Gracias por tu compra! Ganaste ${boleta.puntosGanados} puntos Level-Up.`)
+    } catch (e) {
+      mostrarToast(e.message) // ej: "Stock insuficiente para ..."
+    } finally {
+      setPagando(false)
+    }
   }
 
   if (lineas.length === 0) {
   return (
     <section className="panel panel-tight">
       <div className="contenedor">
-        <h1>Tu carrito</h1>
-        <div className="text-center py-4">
-          <p className="text-secondary">Tu carrito está vacío por ahora.</p>
-          <EnlaceBoton pagina="productos">Ver productos</EnlaceBoton>
-        </div>
+        <h1>Tu carrito</h1> 
+        <EstadoCatalogo cargando={cargando} error={error} onReintentar={recargar} />
+        {!cargando && !error && (
+          <div className="text-center py-4">
+            <p className="text-secondary">Tu carrito está vacío por ahora.</p>
+            <EnlaceBoton pagina="productos">Ver productos</EnlaceBoton>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -62,9 +80,9 @@ return (
         <p className="text-secondary" style={{ fontSize: '.85rem' }}>
           {usuarioActual
             ? `Ganarás ${totales.puntos} puntos Level-Up con esta compra.`
-            : 'Inicia sesión para ganar puntos Level-Up con tus compras.'}
+            : 'Inicia sesión para pagar y ganar puntos Level-Up con tus compras.'}
         </p>
-        <button type="button" className="btn btn-accent-green" onClick={pagar}>Proceder al pago</button>
+        <button type="button" className="btn btn-accent-green" disabled={pagando} onClick={pagar}>Proceder al pago</button>
       </div>
     </div>
   </section>
