@@ -134,7 +134,7 @@ function PanelProductos() {
                 <h2 id="prod-titulo">{editando.id ? 'Editar producto' : 'Nuevo producto'}</h2>
               </header>
               <div className="modal-cuerpo">
-                <CampoFormulario id="prod-nombre" label="Nombre" maxLength={150} value={editando.nombre} onChange={cambiar('nombre')} error={errores.nombre} />
+                <CampoFormulario id="prod-nombre" label="Nombre" maxLength={100} value={editando.nombre} onChange={cambiar('nombre')} error={errores.nombre} />
                 <CampoFormulario id="prod-descripcion" label="Descripción" maxLength={500} value={editando.descripcion} onChange={cambiar('descripcion')} error={errores.descripcion} />
                 <div className="panel-campo">
                   <label htmlFor="prod-categoria">Categoría</label>

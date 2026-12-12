@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  esRunValido, esCorreoPermitido, esCorreoDuoc, esCorreoValido,
+  esRunValido, validarLogin, esCorreoPermitido, esCorreoDuoc, esCorreoValido,
   calcularEdad, validarRegistro, validarContacto,
 } from './validaciones.js'
 
@@ -95,5 +95,49 @@ describe('validarContacto', () => {
   it('exige aceptar los términos y limita el mensaje a 500 caracteres', () => {
     expect(validarContacto({ ...valido, terminos: false }).terminos).toBeDefined()
     expect(validarContacto({ ...valido, mensaje: 'x'.repeat(501) }).mensaje).toMatch(/500/)
+  })
+})
+
+describe('validarLogin (Anexo 1: correo ≤ 100, contraseña 4-10)', () => {
+  it('acepta credenciales válidas', () => {
+    expect(validarLogin('cliente@gmail.com', 'Level2026!')).toEqual({})
+  })
+  it('exige correo y contraseña', () => {
+    const e = validarLogin('', '')
+    expect(e.correo).toBeTruthy()
+    expect(e.password).toBeTruthy()
+  })
+  it('rechaza dominios no permitidos', () => {
+    expect(validarLogin('alguien@hotmail.com', 'abcd').correo).toBeTruthy()
+  })
+  it('rechaza contraseñas fuera de 4-10 caracteres', () => {
+    expect(validarLogin('cliente@gmail.com', 'abc').password).toBeTruthy()
+    expect(validarLogin('cliente@gmail.com', 'abcdefghijk').password).toBeTruthy()
+  })
+  it('rechaza un correo de más de 100 caracteres', () => {
+    const largo = 'a'.repeat(95) + '@gmail.com'
+    expect(validarLogin(largo, 'abcd').correo).toBeTruthy()
+  })
+})
+
+describe('validarRegistro: límites del Anexo 1', () => {
+  const base = {
+    nombre: 'Matías', apellidos: 'Ugalde', run: '123456785',
+    correo: 'nuevo@gmail.com', fechaNacimiento: '2000-01-01',
+    password: 'abcd1234', password2: 'abcd1234',
+    region: 'RM', comuna: 'Santiago', direccion: 'Calle 123',
+  }
+  it('con datos válidos no hay errores', () => {
+    expect(validarRegistro(base)).toEqual({})
+  })
+  it('nombre de más de 50 caracteres falla', () => {
+    expect(validarRegistro({ ...base, nombre: 'a'.repeat(51) }).nombre).toBeTruthy()
+  })
+  it('apellidos de más de 100 caracteres falla', () => {
+    expect(validarRegistro({ ...base, apellidos: 'a'.repeat(101) }).apellidos).toBeTruthy()
+  })
+  it('contraseña menor a 4 o mayor a 10 falla', () => {
+    expect(validarRegistro({ ...base, password: 'abc', password2: 'abc' }).password).toBeTruthy()
+    expect(validarRegistro({ ...base, password: 'a'.repeat(11), password2: 'a'.repeat(11) }).password).toBeTruthy()
   })
 })

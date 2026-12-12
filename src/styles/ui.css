@@ -165,3 +165,8 @@ textarea.form-control { min-height: 6rem; resize: vertical; }
 .modal-caja header { border-bottom: 1px solid #2c2c3a; }
 .modal-caja header h2 { margin: 0; font-size: 1.25rem; }
 .modal-cuerpo { padding: 1.25rem; }
+
+/* Botón "Cerrar sesión" del menú: mismo color que el resto de los enlaces */
+header .nav-link.nav-link-logout { color: var(--accent-blue); }
+header .nav-link.nav-link-logout:hover,
+header .nav-link.nav-link-logout:focus-visible { color: var(--accent-green); }

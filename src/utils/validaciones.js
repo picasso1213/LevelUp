@@ -47,7 +47,9 @@ export function calcularEdad(fechaNacimiento, hoy = new Date()) {
 export function validarRegistro(v, usuarios = []) {
   const errores = {}
   if (!v.nombre.trim()) errores.nombre = 'El nombre es obligatorio.'
+  else if (v.nombre.trim().length > 50) errores.nombre = 'El nombre no puede superar los 50 caracteres.'
   if (!v.apellidos.trim()) errores.apellidos = 'Los apellidos son obligatorios.'
+  else if (v.apellidos.trim().length > 100) errores.apellidos = 'Los apellidos no pueden superar los 100 caracteres.'
   if (!esRunValido(v.run)) errores.run = 'Ingresa un RUN válido (ej: 123456785).'
 
   if (!v.correo.trim() || !esCorreoPermitido(v.correo)) {
@@ -64,12 +66,14 @@ export function validarRegistro(v, usuarios = []) {
   }
 
   if (v.password.length < 4) errores.password = 'Mínimo 4 caracteres.'
+  else if (v.password.length > 10) errores.password = 'Máximo 10 caracteres.'
   if (!v.password2 || v.password2 !== v.password) errores.password2 = 'Las contraseñas no coinciden.'
   if (!v.region) errores.region = 'Selecciona tu región.'
   if (!v.comuna) errores.comuna = 'Selecciona tu comuna.'
   if (!v.direccion.trim()) errores.direccion = 'La dirección es obligatoria.'
   return errores
 }
+
 
 // Validación del formulario de contacto
 export function validarContacto(v) {
@@ -90,5 +94,17 @@ export function validarContacto(v) {
   else if (mensaje.length > 500) errores.mensaje = 'El mensaje no puede superar los 500 caracteres.'
 
   if (!v.terminos) errores.terminos = 'Debes aceptar para que podamos contactarte.'
+  return errores
+}
+
+// Validación del formulario de inicio de sesión (reglas del Anexo 1)
+export function validarLogin(correo, password) {
+  const errores = {}
+  if (!correo.trim()) errores.correo = 'El correo es obligatorio.'
+  else if (correo.trim().length > 100) errores.correo = 'El correo no puede superar los 100 caracteres.'
+  else if (!esCorreoPermitido(correo)) errores.correo = 'Usa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com.'
+
+  if (!password) errores.password = 'La contraseña es obligatoria.'
+  else if (password.length < 4 || password.length > 10) errores.password = 'La contraseña debe tener entre 4 y 10 caracteres.'
   return errores
 }

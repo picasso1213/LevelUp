@@ -46,7 +46,7 @@ function FormularioRegistro() {
   return (
   <form className="auth-card" noValidate onSubmit={enviar}>
     <div className="grid-2">
-      <CampoFormulario id="reg-nombre" label="Nombre" value={valores.nombre} onChange={cambiar('nombre')} error={errores.nombre} autoComplete="given-name" />
+      <CampoFormulario id="reg-nombre" label="Nombre" maxLength={50} value={valores.nombre} onChange={cambiar('nombre')} error={errores.nombre} autoComplete="given-name" />
       <CampoFormulario id="reg-apellidos" label="Apellidos" value={valores.apellidos} onChange={cambiar('apellidos')} error={errores.apellidos} autoComplete="family-name" />
     </div>
 
